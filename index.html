@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Mode prototype</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Design language follows swiggy.com as measured in design-reference.md: brand orange
+   #FF5200, text #02060C at stepped opacities, about -0.025em tracking, 16px image/card
+   radius, 8px ADD button. Swiggy's typeface (Gilroy) is licensed, so Plus Jakarta Sans
+   stands in. --otext is a darker orange for small text, to stay readable on white. */
+:root {
+  --navy: #02060C; --ink: rgba(2,6,12,.92); --mid: rgba(2,6,12,.75); --grey: rgba(2,6,12,.6); --faint: rgba(2,6,12,.45);
+  --orange: #FF5200; --otext: #D14300; --tint: #FFF3EC; --tintline: #FFD9C7;
+  --line: rgba(2,6,12,.1); --soft: rgba(2,6,12,.15); --well: #F0F0F5;
+  --green: #116649; --add: #1BA672; --mint: #E9F7F0;
+  --ease: cubic-bezier(.2,.8,.2,1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: #E9EBF0; color: var(--ink); font: 15px/1.35 "Plus Jakarta Sans", Gilroy, Arial, sans-serif; letter-spacing: -.025em; -webkit-font-smoothing: antialiased; }
+h1, h2, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; letter-spacing: inherit; cursor: pointer; }
+h2 { font-size: 18px; font-weight: 800; }
+
+.phone { position: relative; width: 100%; max-width: 390px; height: 100dvh; max-height: 844px; overflow: hidden; background: #fff; }
+@media (min-width: 500px) { .phone { border-radius: 32px; box-shadow: 0 8px 40px rgba(0,0,0,.2); } }
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow-y: auto; animation: screen-in .28s var(--ease); }
+@keyframes screen-in { from { opacity: 0; transform: translateX(16px); } }
+.pad { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.foot { margin-top: auto; padding: 12px 16px 16px; border-top: 1px solid var(--line); text-align: center; background: #fff; position: sticky; bottom: 0; }
+
+.muted { color: var(--grey); font-size: 13px; }
+.eyebrow { font-size: 13px; font-weight: 700; color: var(--otext); }
+.good { color: var(--green); font-weight: 600; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.rule > * + * { border-top: 1px solid var(--line); }
+#bill-lines .row, #bill-items .row { min-height: 0; font-size: 14px; }
+#bill-lines b { font-size: 16px; font-weight: 800; }
+#bill-lines .total { font-size: 16px; font-weight: 800; color: var(--ink); border-top: 1px dashed var(--soft); padding-top: 12px; text-transform: uppercase; }
+#bill-items .row { font-size: 15px; }
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fff; }
+.card.hot { border: 1px solid var(--tintline); background: var(--tint); }
+.card.ok { border: 0; background: var(--mint); border-radius: 12px; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 700; background: var(--orange); color: #fff; transition: transform .12s var(--ease), filter .12s; }
+.btn:active, .add:active, .slots span:active { transform: scale(.97); filter: brightness(.96); }
+.btn.split { justify-content: space-between; }
+.btn.ghost { background: #fff; border: 1px solid var(--soft); color: var(--ink); font-size: 15px; font-weight: 600; min-height: 44px; }
+.btn.plain { background: none; color: var(--grey); font-size: 14px; font-weight: 600; min-height: 44px; }
+.btn.pay { background: var(--add); color: #fff; min-height: 52px; text-shadow: 0 0 1px rgba(0,0,0,.25); }
+.add { flex: none; width: 96px; height: 40px; border: 1px solid var(--soft); border-radius: 8px; background: #fff; color: var(--add); font-size: 16px; font-weight: 700; box-shadow: 0 3px 8px rgba(40,44,63,.08); transition: transform .12s var(--ease), filter .12s; }
+
+.top { padding: 12px 8px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 18px; font-weight: 800; }
+.back { width: 44px; height: 44px; flex: none; border: 0; background: none; display: grid; place-items: center; }
+
+.veg { flex: none; display: inline-grid; place-items: center; width: 14px; height: 14px; border: 1.5px solid var(--add); border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+.veg::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--add); }
+.star { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--add); color: #fff; font-size: 10px; vertical-align: -2px; margin-right: 4px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px; border-radius: 20px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 700; }
+.powered { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 0; font-size: 14px; font-weight: 600; color: var(--grey); }
+.powered img { height: 28px; width: auto; }
+.concept { text-align: center; font-size: 12px; color: var(--faint); }
+.skeleton { height: 64px; border-radius: 16px; background: linear-gradient(90deg, var(--well) 25%, #F8F8FB 50%, var(--well) 75%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* A: alert */
+#alert { background: #171A29; color: #fff; padding: 72px 12px 24px; gap: 40px; animation: none; }
+#alert .clock { text-align: center; }
+#alert .clock h1 { font-size: 96px; line-height: 1; font-weight: 700; letter-spacing: -3px; }
+#alert .card { color: var(--ink); border: 0; border-radius: 24px; padding: 14px; gap: 12px; animation: notif-in .5s var(--ease) .15s backwards; }
+@keyframes notif-in { from { opacity: 0; transform: translateY(-24px) scale(.96); } }
+#alert .dot { width: 22px; height: 22px; border-radius: 6px; background: var(--orange); }
+
+/* B: home */
+.loc { display: flex; align-items: center; gap: 6px; }
+.loc h1 { font-size: 18px; font-weight: 800; }
+.search { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border-radius: 12px; background: var(--well); color: var(--grey); }
+.search input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--ink); outline-offset: 6px; }
+.slots { display: flex; gap: 8px; }
+.slots label { flex: 1; }
+.slots input { position: absolute; opacity: 0; }
+.slots span { display: grid; place-content: center; justify-items: center; gap: 2px; height: 52px; border: 1px solid var(--soft); border-radius: 12px; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform .12s var(--ease), background .15s, border-color .15s; }
+.slots input:checked + span { border-color: var(--orange); background: var(--tint); color: var(--otext); font-weight: 800; }
+.slots small { font-size: 11px; font-weight: 600; color: var(--grey); }
+.slots input:focus-visible + span { outline: 2px solid var(--navy); outline-offset: 2px; }
+.cats { display: flex; gap: 8px; overflow-x: auto; }
+.cats span { flex: none; height: 38px; padding: 0 16px; display: grid; place-items: center; border: 1px solid var(--soft); border-radius: 20px; font-size: 14px; font-weight: 500; color: var(--mid); }
+.tabs { margin-top: auto; flex: none; position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); height: 56px; align-items: center; text-align: center; font-size: 12px; font-weight: 600; color: var(--grey); }
+.tabs .on { color: var(--orange); font-weight: 800; }
+.dish { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; text-align: left; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); }
+.dish b { display: block; font-size: 16px; font-weight: 600; color: var(--mid); }
+.dish .price { font-size: 15px; color: var(--ink); }
+
+/* Sheets (pay, bill exit) */
+.scrim { position: absolute; inset: 0; background: rgba(2,6,12,.6); display: flex; flex-direction: column; justify-content: flex-end; animation: fade-in .2s ease-out; }
+.sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 10px 16px 24px; display: flex; flex-direction: column; gap: 14px; animation: sheet-up .32s var(--ease); }
+.sheet::before { content: ""; align-self: center; width: 40px; height: 4px; border-radius: 2px; background: var(--soft); }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.pop { animation: pop-in .35s var(--ease); }
+@keyframes pop-in { from { opacity: 0; transform: scale(.94); } }
+
+/* D: group */
+.faces { display: flex; }
+.faces span { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--tint); margin-left: -8px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--navy); color: #fff; }
+.faces span:first-child { margin-left: 0; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="phone">
+
+<!-- A · Mess alert: parts 1 (push) and 2 (price chips) -->
+<section class="screen" id="alert">
+  <div class="clock">
+    <p style="color:#C9CEDD;font-weight:500">Friday, 4 December</p>
+    <h1>12:00</h1>
+  </div>
+  <div class="card">
+    <div class="row" style="min-height:0">
+      <span class="row" style="min-height:0;gap:8px"><span class="dot" aria-hidden="true"></span><span style="font-size:13px;font-weight:700;color:var(--grey)">SWIGGY</span></span>
+      <span class="muted">now</span>
+    </div>
+    <div>
+      <p style="font-size:17px;font-weight:800">Today's mess: <span data-mess></span></p>
+      <p class="muted" style="font-size:14px">3 ways to eat instead, cheapest first</p>
+    </div>
+    <a class="btn split" href="#home" style="min-height:56px"><span>Canteen pickup<br><span style="font-size:13px;font-weight:600"><span data-slot0></span> · ₹0 fee</span></span><span>₹100</span></a>
+    <a class="btn ghost split" href="#group"><span>Toing delivered</span><span>₹150 all-in</span></a>
+    <a class="btn plain split" href="#bill"><span>Normal menu</span><span>from ₹240</span></a>
+  </div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;text-align:center;font-size:13px;color:#C9CEDD">
+    <p>Sent at 12 pm and 7:30 pm, when the mess menu drops</p>
+    <p style="font-size:12px;color:#9AA0B4">Student concept for Swiggy Food for Thought 2.0. Not an official Swiggy app.</p>
+  </div>
+</section>
+
+<!-- B · Home: parts 3 (campus strip) and 4 (pickup slot) -->
+<section class="screen" id="home" hidden>
+  <div class="pad" style="padding-bottom:12px;gap:12px">
+    <div>
+      <div class="loc">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="#FF5200"><path d="M17.5 2.5 2.8 8.6c-.5.2-.4.9.1 1l5.6 1.3 1.3 5.6c.1.5.8.6 1 .1z"/></svg>
+        <h1>Hostel Block C</h1>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l5 5 5-5"/></svg>
+      </div>
+      <p class="muted">Campus main gate road</p>
+    </div>
+    <label class="search">
+      <input type="search" aria-label="Search" placeholder="Search for 'thali'">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="6"/><path d="M14 14l4 4"/></svg>
+    </label>
+  </div>
+
+  <div class="card hot" style="margin:0 16px;gap:12px">
+    <div>
+      <div class="row" style="min-height:0"><h2>Campus Mode · Lunch</h2><span class="badge"><svg aria-hidden="true" width="10" height="10" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l4 4 8-8"/></svg>Student Rewards</span></div>
+      <p class="muted">Mess today: <span data-mess></span></p>
+    </div>
+    <form class="card" id="preorder" style="border:0;padding:12px">
+      <div class="row" style="min-height:0;font-size:16px"><b><span class="veg" aria-hidden="true"></span>Canteen meal</b><b>₹100</b></div>
+      <p class="good" style="font-size:13px">₹0 fee · pickup · pick a slot</p>
+      <div class="slots" id="slots" role="radiogroup" aria-label="Pickup slot"></div>
+      <button class="btn">Pre-order · ₹100</button>
+    </form>
+    <div class="card pop" id="preordered" style="border:0;padding:12px;gap:8px" hidden>
+      <p class="good" style="font-size:16px;font-weight:700">Order placed</p>
+      <div style="text-align:center">
+        <p class="muted" style="font-weight:600">Pickup code</p>
+        <p style="font-size:44px;line-height:1.1;font-weight:800;letter-spacing:4px">4471</p>
+      </div>
+      <p class="muted">Show this code at the canteen counter and skip the queue.</p>
+      <p style="font-size:14px">Canteen meal · ₹100 · pick up <span data-slot></span></p>
+      <div class="card ok" style="gap:2px;padding:12px">
+        <p class="good" style="font-size:14px;font-weight:700">Saved ₹<span data-saved></span> vs a ₹<span data-cart></span> delivery order</p>
+        <p class="muted">3 mess skips covered this week</p>
+      </div>
+      <button class="btn ghost" id="change-slot" type="button">Change slot</button>
+    </div>
+    <div class="card" id="shut" style="border:0;padding:12px" hidden>
+      <p class="muted" style="font-size:14px;font-weight:600">Canteen is shut right now</p>
+      <div class="card hot row" style="flex-direction:row;border-radius:12px">
+        <span><b style="font-size:16px"><span class="veg" aria-hidden="true"></span>Toing thali</b><br><span class="muted">Dal, rice, 2 roti, sabzi</span></span>
+        <span style="text-align:right"><b style="font-size:18px;color:var(--otext)">₹150</b><br><span class="muted" style="font-size:12px;font-weight:600">all-in · delivered</span></span>
+      </div>
+      <a class="btn" href="#group">Order with Block C · ₹150</a>
+    </div>
+    <div class="rule" style="border-top:1px solid var(--tintline)">
+      <a class="row" id="toing-row" href="#group" style="font-size:14px"><b>Toing ₹150 all-in</b><span class="muted" style="font-size:14px">if canteen shuts</span></a>
+      <a class="row" href="#bill" style="font-size:14px;border-color:var(--tintline)"><b>Normal menu</b><span class="muted" style="font-size:14px">₹240 cart</span></a>
+    </div>
+  </div>
+
+  <div class="pad" style="gap:12px">
+    <div id="tiles" style="display:flex;flex-direction:column;gap:12px">
+      <h2>What's on your mind?</h2>
+      <div class="cats"><span>Biryani</span><span>Thali</span><span>Rolls</span><span>Pizza</span></div>
+    </div>
+    <h2>Popular near your hostel</h2>
+    <div id="normal" style="display:flex;flex-direction:column">
+      <a class="dish" href="#bill">
+        <span><b style="color:var(--ink);font-size:18px">Burger Point</b><span style="font-weight:600"><span class="star" aria-hidden="true">★</span>4.3 • 30-35 mins</span></span>
+        <span class="muted" style="font-weight:600">₹240 cart</span>
+      </a>
+    </div>
+    <div class="powered" id="powered-home" hidden><img src="assets/swiggy-food.png" alt=""><span>Powered by Swiggy</span></div>
+    <p class="muted" id="live-note" hidden></p>
+    <p class="concept">Student concept. Not an official Swiggy app.</p>
+  </div>
+
+  <nav class="tabs" aria-label="Sections"><div>Swiggy</div><div class="on">Food</div><div>Instamart</div><div>Dineout</div></nav>
+  <div class="scrim" id="pay-sheet" hidden>
+    <div class="sheet" role="dialog" aria-label="Pay by UPI">
+      <h2 style="font-size:20px">Pay ₹100 by UPI</h2>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+        <div class="row" style="min-height:0"><span class="muted" style="font-size:14px">Canteen meal</span><b>₹100</b></div>
+        <div class="row" style="min-height:0"><span class="muted" style="font-size:14px">Pickup fee</span><b>₹0</b></div>
+        <div class="row" style="min-height:0"><span class="muted" style="font-size:14px">Pickup slot</span><b data-slot></b></div>
+      </div>
+      <button class="btn pay" id="pay-canteen" type="button">Pay ₹100</button>
+      <button class="btn plain" id="pay-cancel" type="button">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<!-- C · Bill exit: parts 5 (exit sheet) and 6 (Toing thali) -->
+<section class="screen" id="bill" hidden>
+  <div class="top">
+    <button class="back" id="bill-back" type="button" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></button>
+    <div><h1 id="bill-name"></h1><p class="muted" id="bill-sub"></p></div>
+  </div>
+  <div class="pad" style="gap:16px">
+    <div id="bill-items" style="display:flex;flex-direction:column;gap:8px;font-weight:600"></div>
+    <div class="card" id="bill-lines"></div>
+  </div>
+  <div class="powered" id="powered-bill" hidden><img src="assets/swiggy-food.png" alt=""><span>Powered by Swiggy</span></div>
+  <div class="foot">
+    <button class="btn" type="button"><span>Proceed to pay · ₹<span data-topay></span></span></button>
+  </div>
+  <div class="scrim" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-label="Eat for less">
+      <div>
+        <h2 style="font-size:20px">Leaving? Eat for less</h2>
+        <p class="muted" style="font-size:14px">Same hunger, no bill shock</p>
+      </div>
+      <div class="card hot row" style="flex-direction:row;border-radius:12px">
+        <span><b style="font-size:16px"><span class="veg" aria-hidden="true"></span>Toing thali</b><br><span class="muted">Dal, rice, 2 roti, sabzi</span></span>
+        <span style="text-align:right"><b style="font-size:18px;color:var(--otext)">₹150</b><br><span class="muted" style="font-size:12px;font-weight:600">all-in · saves ₹<span data-saves></span> (<span data-savespct></span>%)</span></span>
+      </div>
+      <a class="btn" href="#group">Order Toing · ₹150</a>
+      <button class="btn plain" id="keep-cart" type="button"><span>Keep my ₹<span data-topay></span> cart</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- D · Hostel group: parts 7 (block group order) and 8 (rider cost) -->
+<section class="screen" id="group" hidden>
+  <div class="top">
+    <a class="back" href="#home" aria-label="Back to home"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l-6 6 6 6"/></svg></a>
+    <div><h1>Toing · Group order</h1><p class="muted">Hostel Block C</p></div>
+  </div>
+  <div class="pad">
+    <div class="card hot">
+      <h2 style="font-size:16px">Block C group</h2>
+      <div class="row" style="justify-content:flex-start">
+        <div class="faces" id="faces" aria-hidden="true"></div>
+        <span><b>You + 3 friends</b><br><span class="muted">1 rider for all 4</span></span>
+      </div>
+      <p class="muted">Friends in Block C can join for 10 min</p>
+      <p style="font-size:14px">Order closes in <b id="timer" style="color:var(--otext)">06:40</b></p>
+    </div>
+    <div class="rule" id="members"></div>
+    <div class="card ok row" style="flex-direction:row">
+      <span><span class="good" style="font-size:13px">Rider cost per order</span><br><span class="muted">1 rider, 4 drops</span></span>
+      <span style="font-size:18px;font-weight:800"><s style="color:var(--grey);font-weight:500">₹50</s> → <span style="color:var(--green)">₹28</span></span>
+    </div>
+    <p style="font-size:14px"><b>ETA 25 mins</b> <span class="muted" style="font-size:14px">to Block C gate</span></p>
+    <button class="btn ghost" id="share" type="button">Share invite link</button>
+  </div>
+  <div class="foot">
+    <button class="btn pay" id="pay" type="button">Pay ₹150 &amp; confirm</button>
+    <div class="pop" id="paid" hidden>
+      <p class="good" style="font-size:16px;font-weight:800">Paid ₹150 · you're in</p>
+      <p class="muted">The rider leaves when the group order closes.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script>
+// Mock data. Everything a campus would change lives here.
+const DATA = {
+  mess: 'rajma chawal',
+  canteenOpen: true, // false, or add ?shut to the URL, shows the canteen-shut fallback
+  canteen: 100,
+  slots: [['1:00–1:15', '4 left'], ['1:15–1:30', '9 left'], ['1:30–1:45', '12 left']],
+  bill: {
+    restaurant: 'Burger Point', subtitle: 'Delivery in 30–35 mins',
+    items: [['Paneer wrap × 2', 180]],
+    lines: [['Item Total', 180], ['Delivery Fee', 34], ['Platform fee', 15], ['GST and Restaurant Charges', 11]],
+  },
+  toing: 150,
+  members: [['You', 'Toing thali'], ['Aman', 'Rajma bowl'], ['Riya', 'Chole rice'], ['Sana', 'Toing thali']],
+  closesInSec: 400,
+};
+
+const $ = (id) => document.getElementById(id);
+const fill = (attr, text) => document.querySelectorAll(`[${attr}]`).forEach((el) => { el.textContent = text; });
+const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+const moneyRow = (cls, label, amount) => { const r = el('div', cls, ''); r.append(el('span', '', label), el('span', '', '₹' + amount)); return r; };
+
+// Screen C from a bill: mock by default, live from Swiggy in phase 2.
+function renderBill(bill) {
+  const toPay = bill.toPay ?? bill.lines.reduce((sum, [, amount]) => sum + amount, 0);
+  $('bill-name').textContent = bill.restaurant;
+  $('bill-sub').textContent = bill.subtitle;
+  $('bill-items').replaceChildren(...bill.items.map(([name, amount]) => moneyRow('row', name, amount)));
+  $('bill-lines').replaceChildren(el('b', '', 'Bill details'),
+    ...bill.lines.map(([label, amount]) => moneyRow('row muted', label, amount)),
+    moneyRow('row total', 'To pay', toPay));
+  $('powered-bill').hidden = !bill.live;
+  fill('data-topay', toPay);
+  fill('data-saves', toPay - DATA.toing);
+  fill('data-savespct', Math.round((toPay - DATA.toing) / toPay * 100));
+}
+renderBill(DATA.bill);
+
+fill('data-mess', DATA.mess);
+$('slots').innerHTML = DATA.slots.map(([time, left], i) =>
+  `<label><input type="radio" name="slot" value="${time}"${i ? '' : ' checked'}><span>${time}<small>${left}</small></span></label>`).join('');
+fill('data-slot0', DATA.slots[0][0]);
+$('faces').innerHTML = DATA.members.map(([name]) => `<span>${name[0]}</span>`).join('');
+$('members').innerHTML = DATA.members.map(([name, dish]) =>
+  `<div class="row"><span><b>${name}</b> · ${dish}</span><b>₹${DATA.toing}</b></div>`).join('');
+
+// Routing: the hash names the screen. Links are intercepted so it also works
+// where hash navigation is blocked (e.g. a sandboxed preview).
+let sheetSeen = false;
+function show(id) {
+  const name = $(id)?.classList.contains('screen') ? id : 'alert';
+  document.querySelectorAll('.screen').forEach((s) => { s.hidden = s.id !== name; });
+  if (name === 'bill') { sheetSeen = false; $('sheet').hidden = true; }
+}
+function go(id) {
+  try { history.pushState(null, '', '#' + id); } catch { /* no history here; still switch screens */ }
+  show(id);
+}
+addEventListener('click', (e) => {
+  const link = e.target.closest('a[href^="#"]');
+  if (link) { e.preventDefault(); go(link.hash.slice(1)); }
+});
+addEventListener('popstate', () => show(location.hash.slice(1)));
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+// B: canteen pre-order → UPI pay sheet → pickup code
+const mockCart = DATA.bill.lines.reduce((sum, [, amount]) => sum + amount, 0);
+fill('data-cart', mockCart);
+fill('data-saved', mockCart - DATA.canteen);
+function setStep(step) { // 'choose' | 'pay' | 'done'
+  $('preorder').hidden = step === 'done';
+  $('preordered').hidden = step !== 'done';
+  $('tiles').hidden = step === 'done';
+  $('pay-sheet').hidden = step !== 'pay';
+}
+$('preorder').addEventListener('submit', (e) => {
+  e.preventDefault();
+  fill('data-slot', new FormData(e.target).get('slot'));
+  setStep('pay');
+});
+$('pay-canteen').onclick = () => setStep('done');
+$('pay-cancel').onclick = $('change-slot').onclick = () => setStep('choose');
+if (!DATA.canteenOpen || new URLSearchParams(location.search).has('shut')) {
+  $('preorder').hidden = true;
+  $('toing-row').hidden = true;
+  $('shut').hidden = false;
+}
+
+// C: first back tap shows the exit sheet, the second one really leaves.
+$('bill-back').onclick = () => {
+  if (sheetSeen) { go('home'); return; }
+  sheetSeen = true;
+  $('sheet').hidden = false;
+};
+$('keep-cart').onclick = () => { $('sheet').hidden = true; };
+
+// Phase 2: live Swiggy dishes and bill, only when served by server.js.
+// Any failure leaves the mock data in place.
+let warned = false;
+async function openLiveBill(dish) {
+  if (!warned && !confirm(`This puts 1 × ${dish.name} in your real Swiggy cart, replacing what is there. Nothing is ordered. Continue?`)) return;
+  warned = true;
+  try {
+    const res = await fetch('/api/bill', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dish) });
+    const bill = await res.json();
+    if (!res.ok) throw new Error(bill.error);
+    const p = bill.pricing;
+    renderBill({
+      restaurant: bill.restaurant, subtitle: bill.subtitle,
+      items: bill.items.map((i) => [`${i.name} × ${i.quantity}`, i.total]),
+      lines: [['Item Total', p.item_total], ['Delivery Fee', p.delivery_charge], ['Taxes and Charges', p.taxes_and_charges]],
+      toPay: p.to_pay, live: true,
+    });
+  } catch (e) {
+    renderBill(DATA.bill);
+    $('live-note').textContent = `Live bill failed (${e.message}). Showing the sample bill.`;
+  }
+  go('bill');
+}
+async function loadLive() {
+  if (!location.protocol.startsWith('http')) return;
+  const note = $('live-note');
+  const sample = [...$('normal').children];
+  $('normal').replaceChildren(el('div', 'skeleton', ''), el('div', 'skeleton', ''));
+  $('normal').style.gap = '8px';
+  try {
+    const res = await fetch('/api/menu?q=thali');
+    note.hidden = false;
+    if (res.status === 401) {
+      const a = el('a', '', 'Sign in for live Swiggy data');
+      a.href = '/login'; a.style.cssText = 'color:var(--otext);font-weight:700';
+      $('normal').replaceChildren(...sample);
+      return note.replaceChildren(a);
+    }
+    const { dishes, error } = await res.json();
+    if (!res.ok) throw new Error(error);
+    if (!dishes.length) throw new Error('no dishes found');
+    $('normal').replaceChildren(...dishes.map((d) => {
+      const row = el('div', 'dish', '');
+      const left = el('span', '', '');
+      const name = el('b', '', d.name);
+      if (d.isVeg) { const v = el('span', 'veg', ''); v.setAttribute('aria-hidden', 'true'); name.prepend(v); }
+      left.append(name, el('span', 'price', d.price ? '₹' + d.price : ''), document.createElement('br'), el('span', 'muted', d.restaurantName));
+      const add = el('button', 'add', 'ADD');
+      add.type = 'button';
+      add.setAttribute('aria-label', `Add ${d.name} and see the bill`);
+      add.onclick = () => openLiveBill(d);
+      row.append(left, add);
+      return row;
+    }));
+    note.hidden = true;
+    $('powered-home').hidden = false;
+  } catch (e) {
+    $('normal').replaceChildren(...sample);
+    note.hidden = false;
+    note.textContent = `Live data unavailable (${e.message}). Showing sample data.`;
+  } finally {
+    $('normal').style.gap = '';
+  }
+}
+loadLive();
+
+// D: group order
+let left = DATA.closesInSec;
+setInterval(() => {
+  if (left > 0) left--;
+  $('timer').textContent = `${String(Math.floor(left / 60)).padStart(2, '0')}:${String(left % 60).padStart(2, '0')}`;
+}, 1000);
+$('pay').onclick = () => { $('pay').hidden = true; $('paid').hidden = false; };
+$('share').onclick = async () => {
+  const link = location.href.split('#')[0] + '#group';
+  try { await (navigator.share ? navigator.share({ url: link }) : navigator.clipboard.writeText(link)); $('share').textContent = 'Invite link shared'; }
+  catch { /* user cancelled the share sheet */ }
+};
+</script>
+</body>
+</html>

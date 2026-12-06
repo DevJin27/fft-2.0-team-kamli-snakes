@@ -1,0 +1,11 @@
+{
+  "name": "campus-mode-prototype",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Campus Mode: a student concept prototype built on Swiggy Food MCP",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node server.js --check"
+  },
+  "engines": { "node": ">=18" }
+}
