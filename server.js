@@ -11,8 +11,9 @@ const crypto = require('node:crypto');
 const assert = require('node:assert');
 
 const PORT = Number(process.env.PORT) || 3000;
-const HOSTED = Boolean(process.env.PUBLIC_URL);
-const ORIGIN = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const PUBLIC_URL = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL; // Render sets the second one itself
+const HOSTED = Boolean(PUBLIC_URL);
+const ORIGIN = (PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
 const REDIRECT = `${ORIGIN}/callback`;
 const SWIGGY = 'https://mcp.swiggy.com';
 const SESSION_FILE = path.join(__dirname, '.swiggy-session.json'); // local runs only; holds tokens: never commit or share

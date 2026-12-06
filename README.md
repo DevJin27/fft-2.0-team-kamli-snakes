@@ -53,17 +53,26 @@ Add `?shut` to the address (http://localhost:3000/?shut#home) to see the canteen
 
 ## Hosting it
 
-The server is ready to host on any Node host. Set two environment variables:
+### On Render
 
-| Variable | Value |
-| --- | --- |
-| `PUBLIC_URL` | The site's https address, for example `https://campus-mode.example.com` |
-| `PORT` | Only if the host does not set it |
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/DevJin27/fft-2.0-team-kamli-snakes)
 
-Before live sign-in works on a hosted address, Swiggy has to allowlist
-`<PUBLIC_URL>/callback` as a redirect address. Swiggy MCP is invite-based: apply at
-https://mcp.swiggy.com/builders/access/ with the redirect address and a short screen
+1. Click the button (or in Render: New > Blueprint, pick this repo). `render.yaml` sets everything up as one free web service.
+2. Render gives the service an address like `https://campus-mode.onrender.com`. The server picks it up by itself.
+3. Open the address. The prototype works with sample data straight away.
+
+For live Swiggy sign-in on that address, Swiggy has to allowlist
+`https://<your-render-address>/callback` as a redirect address. Swiggy MCP is invite-based:
+apply at https://mcp.swiggy.com/builders/access/ with that address and a short screen
 recording of the flow working locally. Until then the hosted site shows sample data.
+
+On Render's free plan the service sleeps when idle: the first visit after a pause takes
+up to a minute, and waking up signs everyone out.
+
+### On another host
+
+Any host that runs one Node process works. Set `PUBLIC_URL` to the site's https address
+(and `PORT` if the host does not set it). The same Swiggy allowlisting applies.
 
 Hosted limits to know about:
 

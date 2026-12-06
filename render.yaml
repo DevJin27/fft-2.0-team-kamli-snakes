@@ -1,0 +1,11 @@
+# Render blueprint: one free Node web service. Render sets PORT and RENDER_EXTERNAL_URL,
+# which server.js uses as its public address, so there is nothing to configure by hand.
+# Set PUBLIC_URL only if you attach a custom domain.
+services:
+  - type: web
+    name: campus-mode
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
