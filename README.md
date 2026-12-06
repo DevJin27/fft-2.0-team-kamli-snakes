@@ -7,6 +7,8 @@ drops, show 3 ways to eat, cheapest first.
 2. **Toing delivered**: ₹150 all-in, offered when the canteen is shut or when a student backs out of a bill; friends in one hostel block share a rider.
 3. **Normal Swiggy menu**: unchanged, never hidden.
 
+**Live demo:** https://campus-mode-4m0v.onrender.com (free hosting: the first visit after a pause can take up to a minute)
+
 This is not an official Swiggy product. Live restaurant data is powered by Swiggy through
 the [Swiggy Builders Club](https://mcp.swiggy.com/builders/) Food MCP server.
 
